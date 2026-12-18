@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block main %}<section class="narrow panel"><h1>{{ 'Join CaptureMoments' if signup else 'Welcome back' }}</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post">
+    {{ csrf() }}
+    {% if signup %}<label>Name<input name="name" required maxlength="70"></label>
+        <label>Account type<select name="role"><option value="CLIENT">Client</option><option value="PHOTOGRAPHER" {{ 'selected' if request.args.studio }}>Photographer · approval required</option></select></label>{% endif %}
+    <label>
+        Email<input type="email" name="email" required>
+    </label>
+    <label>
+        Password<input type="password"
+                       name="password"
+                       required
+                       minlength="10"
+                       maxlength="128"
+                       placeholder="At least 10 characters">
+    </label>
+    <button>{{ 'Create account' if signup else 'Log in' }}</button>
+</form>
+<p><a href="{{ '/login' if signup else '/register' }}">{{ 'Already registered? Log in' if signup else 'New here? Create an account' }}</a></p></section>{% endblock %}

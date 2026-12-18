@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block main %}<section class="panel narrow"><h1>Review request</h1>{{ summary(b) }}
+<form method="post">{{ csrf() }}{% for k in ['start','package','event','location','notes'] %}<input type="hidden" name="{{ k }}" value="{{ b[k] }}">{% endfor %}<input type="hidden" name="proof" value="{{ token }}"><button>Send booking request</button></form><a href="/photographers/{{ b.artist }}">Choose again</a></section>{% endblock %}

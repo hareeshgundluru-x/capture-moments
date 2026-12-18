@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block main %}<section class="panel narrow"><small>Error {{ code }}</small><h1>{{ msg }}</h1>{% if code>=500 %}<p>Request ID · {{ g.rid }}</p>{% endif %}<button id="back">Go back</button> <a href="/">Home</a></section>{% endblock %}

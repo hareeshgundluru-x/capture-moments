@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" role="img" aria-labelledby="title">
+<title id="title">CaptureMoments request, persistence and notification flow</title>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#91482b"/></marker>
+</defs>
+<rect width="900" height="370" fill="#fcfaf6" rx="16"/>
+<g fill="#fff" stroke="#c7b9a7">
+<rect x="25" y="40" width="220" height="90" rx="12"/>
+<rect x="315" y="40" width="270" height="90" rx="12" fill="#203737"/>
+<rect x="655" y="40" width="220" height="90" rx="12"/>
+<rect x="25" y="234" width="220" height="90" rx="12"/>
+<rect x="315" y="234" width="270" height="90" rx="12"/>
+<rect x="655" y="234" width="220" height="90" rx="12"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#203737">
+<text x="135" y="78">Browser</text><text x="135" y="106" font-size="15">Client · Studio · Admin</text>
+<g fill="white"><text x="450" y="78">Flask + Jinja</text><text x="450" y="106" font-size="15">Authorization · Booking rules</text></g>
+<text x="765" y="78">DynamoDB</text><text x="765" y="106" font-size="15">Booking + outbox transaction</text>
+<text x="765" y="272">CLI worker</text><text x="765" y="300" font-size="15">Claim · Publish · Retry</text>
+<text x="450" y="272">Notifications</text><text x="450" y="300" font-size="15">Console or Amazon SNS</text>
+<text x="135" y="272">JSON logs</text><text x="135" y="300" font-size="15">Optional CloudWatch Logs</text>
+<g font-size="15" fill="#91482b"><text x="620" y="70">boto3</text><text x="165" y="187">Events</text><text x="818" y="187">Leases</text></g>
+</g>
+<g stroke="#91482b" stroke-width="2" fill="none" marker-end="url(#arrow)">
+<path d="M247 85H312" marker-start="url(#arrow)"/>
+<path d="M587 85H652" marker-start="url(#arrow)"/>
+<path d="M765 133V231" marker-start="url(#arrow)"/>
+<path d="M652 279H588"/><path d="M312 279H248"/>
+<path d="M450 132V160H135V231"/>
+</g>
+</svg>

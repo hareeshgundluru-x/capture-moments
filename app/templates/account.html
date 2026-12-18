@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block main %}<section class="wrap"><h1>My account</h1><div class="split">
+<div class="panel">
+    <h2>{{ u.name }}</h2>
+    <p>{{ u.email }} · {{ u.kind }}</p>
+    <form method="post">
+        {{ csrf() }}<label>Display name<input name="name"
+                                              required
+                                              value="{{ u.name }}"></label><button>Save name</button>
+    </form>
+    <h3>Change password</h3>
+    <form method="post">
+        {{ csrf() }}<label>Current password<input type="password" name="current" required></label><label>New password<input type="password" name="password" minlength="10" required></label><button name="action" value="password">Update password</button>
+    </form>
+</div>
+{% if u.kind=="PHOTOGRAPHER" %}<form class="panel" method="post">{{ csrf() }}<h2>Studio profile</h2>
+    <label>
+        City<input name="location" required value="{{ u.location }}"></label><label>Years of experience<input type="number"
+                                                                                                              min="0"
+                                                                                                              name="experience"
+                                                                                                              required
+                                                                                                              value="{{ u.experience }}">
+        </label>
+        <label>
+            Biography<textarea name="bio" required>{{ u.bio }}</textarea>
+        </label>
+        <fieldset><legend>Specialties</legend>{% for c in categories %}<label><input type="checkbox"
+                                                                                     name="categories"
+                                                                                     value="{{ c }}"
+                                                                                     {{ 'checked' if c in u.categories }}>{{ c }}</label>{% endfor %}</fieldset>
+        <label>
+            Portrait URL<input name="avatar" required value="{{ u.avatar }}">
+        </label>
+        <label>
+            Portfolio · one HTTPS image per line<textarea name="portfolio" required>{{ u.photos|join('\n') }}</textarea>
+        </label>
+        <h3>Packages</h3>
+        <p>Clear an optional name to remove its package.</p>
+        {% for i in ['1','2','3'] %}{% set x = u.packages.get(i,{}) %}<div class="row"><label>Package {{ i }}<input name="package{{ i }}"
+                                                                                                                  value="{{ x.name }}"
+                                                                                                                  {{ 'required' if loop.first }}></label><label>Price ₹<input type="number" min="1" name="price{{ i }}" value="{{ x.price }}"></label></div>{% endfor %}
+        <label>
+            <input type="checkbox" name="public_email" {{ 'checked' if u.public_email }}> Show email publicly
+        </label>
+        <label>
+            <input type="checkbox" name="hidden" {{ 'checked' if u.hidden }}> Hide listing
+        </label>
+        <button name="action" value="profile">Save studio</button></form>{% endif %}</div></section>{% endblock %}

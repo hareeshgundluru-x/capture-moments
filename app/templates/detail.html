@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block main %}
+    <section class="wrap split">
+        <div>
+            <img class="portrait" src="{{ p.avatar }}" alt="">
+            <h1>{{ p.name }}</h1>
+            <p>{{ p.location }} · {{ p.experience }} years of experience · ★ {{ p.rating|default("New") }}</p>
+            <p>{{ p.bio }}</p>
+            <b>{{ p.categories|join(" · ") }}</b>
+            {% if p.public_email %}<p>{{ p.email }}</p>{% endif %}
+            <h2>Portfolio</h2><div class="gallery">{% for img in p.photos %}<a href="{{ img }}"><img loading="lazy" src="{{ img }}" alt="{{ p.name }} portfolio {{ loop.index }}"></a>{% endfor %}</div>
+            <h2>Reviews</h2>{% for review in p.reviews %}<p>{{ review }}</p>{% else %}No reviews yet.{% endfor %}</div>
+        <aside class="panel">
+            <h2>Book a session</h2><p>Review the price before sending your request. No payment is taken here.</p>
+            {% set slots = available(p) %}
+            {% if slots %}
+                <form method="post" action="/photographers/{{ p.id }}/request">
+                    {{ csrf() }}
+                    <label>Package<select name="package">{% for key,x in p.packages|dictsort %}<option value="{{ key }}">{{ x.name }} · ₹{{ x.price }}</option>{% endfor %}</select></label>
+                    <label>Event<select name="event">{% for c in p.categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+                    <label>Date<select id="day">{% for day in slots.values()|map(attribute='day')|unique %}<option>{{ day }}</option>{% endfor %}</select></label>
+                    <label>Time · {{ zone }}<select name="start" id="time">{% for k,x in slots.items() %}<option data-day="{{ x.day }}" value="{{ k }}">{{ k|local }} – {{ x.end|local("%H:%M") }}</option>{% endfor %}</select></label>
+                {% if not current_user.is_authenticated %}<a class="btn" href="/login">Log in to book</a>
+            {% elif current_user.data.kind=="CLIENT" %}<label>Event location<input name="location" required maxlength="200"></label><label>Notes<textarea name="notes" maxlength="1000"></textarea></label><button>Review booking →</button>
+{% else %}Only clients may book sessions.{% endif %}</form>
+{% else %}No open sessions. Check back soon.{% endif %}</aside></section>{% endblock %}

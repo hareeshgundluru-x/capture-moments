@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block main %}
+    <div class="hero">
+        <div class="wrap">
+            <div class="eyebrow">Photography marketplace</div>
+            <h1>
+                Find the right lens
+                <br>
+                for <em>your story.</em>
+            </h1>
+            <p>Discover and book photographers for life’s most meaningful moments.</p>
+            {{ search() }}
+        </div>
+    </div>
+    <section class="wrap">
+        <div class="row heading">
+            <h2>Explore by category</h2>
+            <a href="/photographers">View all {{ icon("arrow") }}</a>
+        </div>
+        <div class="categories">{% for c in categories %}<a href="/photographers?category={{ c }}"><img src="/static/{{ loop.index }}.jpg" alt="">{{ c }}</a>{% endfor %}</div>
+    </section>
+    <section class="wrap">
+        <div class="row heading">
+            <h2>Featured photographers</h2>
+            <a href="/photographers">See all {{ icon("arrow") }}</a>
+        </div>
+        {{ cards(rows) }}
+    </section>
+    <section class="band" id="how">
+        <div class="wrap">
+            <h2>How it works</h2>
+            <div class="grid">
+                <div>
+                    <h3>01 · Discover</h3>
+                    Browse approved photographers and compare portfolios.
+                </div>
+                <div>
+                    <h3>02 · Reserve</h3>
+                    Choose a live time slot and review the full price before requesting.
+                </div>
+                <div>
+                    <h3>03 · Connect</h3>
+                    Track confirmation in your dashboard. Contact details unlock when confirmed.
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="wrap">
+        <small>Client stories · Demonstration testimonials</small>
+        <div class="grid">
+            <h3>“Mira caught the joy in all the little moments.” — Asha</h3>
+            <h3>“I booked a portrait session in minutes.” — Sam</h3>
+            <h3>“We found a local guide with a beautiful eye.” — Isha</h3>
+        </div>
+    </section>
+{% endblock %}

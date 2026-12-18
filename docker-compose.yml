@@ -1,0 +1,37 @@
+services:
+  volume-init:
+    image: amazon/dynamodb-local:3.3.2
+    user: "0:0"
+    entrypoint: ["chown", "dynamodblocal:dynamodblocal", "/data"]
+    volumes:
+      - dynamodb_data:/data
+  dynamodb-local:
+    image: amazon/dynamodb-local:3.3.2
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
+    working_dir: /home/dynamodblocal
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - dynamodb_data:/home/dynamodblocal/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -H
+        - "Content-Type: application/x-amz-json-1.0"
+        - -H
+        - "X-Amz-Target: DynamoDB_20120810.ListTables"
+        - -H
+        - "Authorization: AWS4-HMAC-SHA256 Credential=local/20260101/us-east-1/dynamodb/aws4_request, SignedHeaders=host, Signature=local"
+        - -H
+        - "X-Amz-Date: 20260101T000000Z"
+        - -d
+        - "{}"
+        - http://localhost:8000/
+      interval: 5s
+volumes:
+  dynamodb_data:

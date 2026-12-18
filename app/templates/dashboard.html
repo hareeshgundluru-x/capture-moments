@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% macro pages(key,count) %}
+  {% set n=request.args.get(key,1)|int %}
+  {% if count>size or n>1 %}
+    <div class="row pager" role="navigation" aria-label="{{ key|title }} pagination">
+      {% if n>1 %}<a href="{{ link(key,n-1) }}">← Previous</a>{% endif %}
+      Page {{ n }} of {{ [1,(count+size-1)//size]|max }} · {{ count }} results
+      {% if count>n*size %}<a href="{{ link(key,n+1) }}">Next →</a>{% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+{% block main %}
+{% set admin=u.kind=='ADMIN' %}
+{% set studio=u.kind=='PHOTOGRAPHER' %}
+<section class="wrap {{ 'admin' if admin }}">
+  <small>{{ u.kind }} · {{ u.email }}</small>
+  <h1>{{ 'Marketplace operations' if admin else 'Studio overview' if studio else 'Welcome, '+u.name }}</h1>
+  {% if studio %}
+    <a class="btn" href="/account">Edit portfolio & pricing</a> <a href="/schedule">Manage calendar →</a>
+  {% elif admin %}
+    <a href="#accounts">Accounts ↓</a> · <a href="#audit">Audit trail ↓</a>
+  {% else %}
+    <a href="/account">Edit profile</a> · <a href="/photographers">Find a photographer →</a>
+  {% endif %}
+  <div class="stats">
+    {% if admin %}
+      {% for role in ['CLIENT','PHOTOGRAPHER'] %}<div>{{ role|title }}s<h2>{{ totals[role] }}</h2></div>{% endfor %}
+      <div>Completed value<h2>₹{{ stats.value or 0 }}</h2></div>
+    {% endif %}
+    <div>Total bookings<h2>{{ stats['total'] }}</h2></div>
+    {% for s in ['PENDING','CONFIRMED'] %}<div>{{ s|title }}<h2>{{ stats[s] }}</h2></div>{% endfor %}
+  </div>
+  {% if not admin %}
+    <div class="grid updates">
+      <div><h2>Notifications</h2>
+        {% for b in recent %}<p><a href="/bookings/{{ b.id }}">{{ b.event }} · {{ b.status|title }} · {{ b.updated|local }}</a></p>
+        {% else %}No updates yet.{% endfor %}
+      </div>
+      <div><h2>Upcoming sessions</h2>
+        {% for b in upcoming %}<p><a href="/bookings/{{ b.id }}">{{ b.start|local }} · {{ b.event }}</a></p>
+        {% else %}No confirmed sessions yet.{% endfor %}
+      </div>
+    </div>
+  {% elif events %}
+    <details><summary>Booking breakdown by specialty</summary>
+      {% for event, group in events.items() %}
+        <p>{{ event }} · {{ group['total'] }} requests · {{ group.CANCELLED }} cancelled · ₹{{ group.value }} completed value</p>
+      {% endfor %}
+    </details>
+  {% endif %}
+  <h2 id="history">Booking history</h2>
+  <form class="row filters" action="#history">
+    <label>Search<input name="q" value="{{ request.args.q }}" placeholder="Name, location or ID"></label>
+    <label>Status<select name="status"><option value="">All</option>
+      {% for s in ['PENDING','CONFIRMED','REJECTED','CANCELLED','COMPLETED'] %}
+        <option {{ 'selected' if request.args.status==s }}>{{ s }}</option>
+      {% endfor %}
+    </select></label>
+    <button>Filter</button><a href="{{ request.path }}#history">Reset</a>
+  </form>
+  {% for b in rows %}
+    <a class="line row booking" href="/bookings/{{ b.id }}"><b>{{ b.customer }} · {{ b.photographer }}</b>
+      {{ b.event }} · {{ b.start|local }} {{ zone }} <small class="badge {{ b.status }}">{{ b.status }}</small> →</a>
+  {% else %}<p>No matching bookings. Try another filter.</p>{% endfor %}
+  {{ pages('page',total) }}
+  {% if admin %}
+    <h2 id="accounts">Accounts</h2>
+    <form class="row filters" action="#accounts">
+      <label>Name or email<input type="search" id="lookup" name="user" value="{{ request.args.user }}"></label>
+      <button>Search all accounts</button><a href="/admin#accounts">Reset</a>
+    </form>
+    {% for x in accounts %}
+      <form class="line row person" method="post" action="/admin/users/{{ x.id }}">
+        {{ csrf() }}<b>{{ x.name }}</b>{{ x.email }} · {{ x.kind|title }} · {{ 'Active' if x.active else 'Suspended' if x.suspended else 'Awaiting approval' }}
+        <button name="state" value="{{ 'suspend' if x.active else 'activate' }}">{{ 'Suspend' if x.active else 'Approve / activate' }}</button>
+      </form>
+    {% else %}<p>No matching accounts.</p>{% endfor %}
+    {{ pages('accounts',account_count) }}
+    <h2 id="audit">Recent admin activity</h2>
+    {% for a in audit %}<p>{{ a.created|local }} · {{ a.actor }} · {{ a.action }} · {{ a.target }}</p>
+    {% else %}No activity yet.{% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

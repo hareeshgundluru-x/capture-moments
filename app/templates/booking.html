@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block main %}<section class="narrow panel"><small>{{ b.status }} · {{ b.id }}</small>
+<h1>Booking details</h1>{{ summary(b) }}
+{% if b.reason %}<p>{{ b.reason }}</p>{% endif %}
+{% if u.kind=="CLIENT" and b.status=="PENDING" %}<p>Your time is reserved while the studio reviews your request.</p>{% endif %}{% if contact %}<p>Contact · {{ contact }}</p>{% endif %}
+<form method="post" class="row">{{ csrf() }}{% for s in actions(b,u) %}<button name="status" value="{{ s }}">{{ {'CONFIRMED':'Accept','CANCELLED':'Cancel booking','REJECTED':'Reject','COMPLETED':'Mark complete'}[s] }}</button>{% endfor %}</form>
+{% if b.review %}<p>Your session review · {{ b.review.stars }} ★ · {{ b.review.text }}</p>
+{% elif b.status=="COMPLETED" and u.kind=="CLIENT" %}
+    <form method="post" action="/bookings/{{ b.id }}/review">
+        {{ csrf() }}
+        <label>Stars<select name="stars">{% for i in range(5,0,-1) %}<option>{{ i }}</option>{% endfor %}</select></label>
+        <label>Public review<textarea name="review"
+                                      maxlength="500"
+                                      required></textarea></label><button>Post review</button></form>{% endif %}
+    <h3>Timeline</h3>{% for s,t in b.history %}<p>{{ t|local }} · {{ s|title }}</p>{% endfor %}
+    {% if u.kind == "ADMIN" %}
+    <h3>Notification history</h3>
+    <p>Times in {{ zone }}. SNS acceptance does not confirm inbox delivery.</p>
+    {% for event in events %}
+      <details>
+        <summary>{{ event.event|title }} · {{ event.state }} · {{ event.created|local }}</summary>
+        {% for time, adapter, outcome in event.history %}
+          <p>{{ time|local }} · {{ adapter }} · {{ outcome }}</p>
+        {% else %}<p>No recorded attempts.</p>{% endfor %}
+        {% if event.kind == "OUTBOX" %}<p>Eligible for processing at {{ event.due|local }}</p>{% endif %}
+      </details>
+    {% else %}<p>No notification events recorded.</p>{% endfor %}
+    {% endif %}
+    <a href="/dashboard">Back to dashboard →</a></section>{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block main %}<section class="wrap"><h1>Find photographers</h1>{{ search() }}
+<form class="row filters">
+    <input type="hidden"
+           name="q"
+           value="{{ params.q }}"><input type="hidden"
+                                         name="category"
+                                         value="{{ params.category }}">
+    {% for k in ['min','max'] %}<label>{{ k|title }} ₹<input type="number"
+                                                             name="{{ k }}"
+                                                             min="0"
+                                                             value="{{ params[k] }}"></label>{% endfor %}
+    <label>Sort by<select name="sort">{% for v in ['available','price','rating','name'] %}<option value="{{ v }}" {{ 'selected' if params.sort==v }}>{{ v|title }}</option>{% endfor %}</select></label>
+    <label>
+        <input type="checkbox"
+               name="available"
+               {{ 'checked' if params.available }}> Available only</label><button>Apply</button><a href="/photographers">Reset</a>
+</form>
+<h3>{{ total }} results</h3>
+{{ cards(rows) }}
+<p>{% if n>1 %}<a href="{{ url_for('web.browse',page=n-1,**params) }}">← Previous</a>{% endif %} · Page {{ n }} · {% if n*6<total %}<a href="{{ url_for('web.browse',page=n+1,**params) }}">Next →</a>{% endif %}</p></section>{% endblock %}
